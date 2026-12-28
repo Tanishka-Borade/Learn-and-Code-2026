@@ -6,6 +6,29 @@ from pathlib import Path
 from saferestore.exceptions import SettingsError
 
 DEFAULT_LOG_LEVEL = "INFO"
+DEFAULT_SCAN_INTERVAL_SECONDS = "3"
+DEFAULT_QUIET_PERIOD_SECONDS = "2"
+DEFAULT_EMAIL_MODE = "digest"
+DEFAULT_DIGEST_INTERVAL_MINUTES = "30"
+DEFAULT_DIGEST_EVENT_LIMIT = "200"
+DEFAULT_SMTP_PORT = "587"
+DEFAULT_DAILY_SUMMARY_HOUR = "18"
+
+SETTING_DEFAULTS = {
+    "log_level": DEFAULT_LOG_LEVEL,
+    "scan_interval_seconds": DEFAULT_SCAN_INTERVAL_SECONDS,
+    "quiet_period_seconds": DEFAULT_QUIET_PERIOD_SECONDS,
+    "email_mode": DEFAULT_EMAIL_MODE,
+    "digest_interval_minutes": DEFAULT_DIGEST_INTERVAL_MINUTES,
+    "digest_event_limit": DEFAULT_DIGEST_EVENT_LIMIT,
+    "smtp_host": "",
+    "smtp_port": DEFAULT_SMTP_PORT,
+    "smtp_username": "",
+    "smtp_sender": "",
+    "smtp_recipient": "",
+    "daily_summary_hour": DEFAULT_DAILY_SUMMARY_HOUR,
+}
+
 LOG_LEVEL_KEY = "log_level"
 
 
@@ -18,7 +41,7 @@ class SettingsStore:
     def load(self) -> dict[str, str]:
         """Return saved settings, creating defaults when the file is absent."""
         if not self._settings_path.exists():
-            defaults = {LOG_LEVEL_KEY: DEFAULT_LOG_LEVEL}
+            defaults = dict(SETTING_DEFAULTS)
             self.save(defaults)
             return defaults
         return self._read_settings()
@@ -34,6 +57,13 @@ class SettingsStore:
                 f"Could not save settings to {self._settings_path}: {error}"
             ) from error
 
+    def update(self, changes: dict[str, str]) -> dict[str, str]:
+        """Save changed keys and return the full settings."""
+        settings = self.load()
+        settings.update(changes)
+        self.save(settings)
+        return settings
+
     def _read_settings(self) -> dict[str, str]:
         try:
             with self._settings_path.open("r", encoding="utf-8") as settings_file:
@@ -46,5 +76,7 @@ class SettingsStore:
             raise SettingsError(
                 f"Settings file {self._settings_path} must contain a JSON object."
             )
-        log_level = loaded.get(LOG_LEVEL_KEY, DEFAULT_LOG_LEVEL)
-        return {LOG_LEVEL_KEY: str(log_level)}
+        settings = dict(SETTING_DEFAULTS)
+        for key, value in loaded.items():
+            settings[str(key)] = str(value)
+        return settings

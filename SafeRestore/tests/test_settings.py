@@ -14,6 +14,7 @@ class SettingsStoreTests(unittest.TestCase):
             settings = store.load()
 
             self.assertEqual("INFO", settings[LOG_LEVEL_KEY])
+            self.assertEqual("digest", settings["email_mode"])
             self.assertTrue(settings_path.is_file())
 
 
