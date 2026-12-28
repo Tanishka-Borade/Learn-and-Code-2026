@@ -39,3 +39,11 @@ class SettingsError(SafeRestoreError):
 
 class StorageError(SafeRestoreError):
     """Raised when the database cannot complete an operation."""
+
+
+class NotificationError(SafeRestoreError):
+    """Raised when a notification cannot be delivered."""
+
+
+class InsufficientSpaceError(SafeRestoreError):
+    """Raised when the destination does not have enough free space."""

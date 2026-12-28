@@ -63,6 +63,7 @@ class ScannedFile:
     relative_path: str
     absolute_path: str
     size_bytes: int
+    modified_time: float
 
 
 @dataclass(frozen=True)
@@ -93,5 +94,65 @@ class RestoreResult:
     relative_path: str
     target_path: str
     version_no: int
+    result: str
+    message: str
+
+
+@dataclass(frozen=True)
+class ChangeEvent:
+    event_type: str
+    relative_path: str
+    previous_path: str
+    size_bytes: int
+    modified_time: float
+
+
+@dataclass(frozen=True)
+class LiveFileStatus:
+    relative_path: str
+    status: str
+    detail: str
+
+
+@dataclass(frozen=True)
+class EventRecord:
+    event_id: int
+    source_id: int
+    file_id: int
+    event_type: str
+    relative_path: str
+    occurred_at: str
+    result: str
+    message: str
+    severity: str
+
+
+@dataclass(frozen=True)
+class QueuedNotification:
+    notification_id: int
+    event_id: int
+    severity: str
+    created_at: str
+    sent: bool
+    event_type: str
+    relative_path: str
+    source_id: int
+    message: str
+
+
+@dataclass(frozen=True)
+class ScheduleRecord:
+    schedule_id: int
+    source_id: int
+    frequency: str
+    time_of_day: str
+    weekday: int
+    enabled: bool
+
+
+@dataclass(frozen=True)
+class BackupOutcomeRecord:
+    backup_run_id: int
+    relative_path: str
     result: str
     message: str
